@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수화 글자 음성 놀이</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Sunflower:wght@300;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff8f0;
+      --card: #ffffff;
+      --accent: #ffb347;
+      --accent-strong: #ff6f61;
+      --accent-soft: #ffe8d4;
+      --text: #3f302a;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Sunflower', 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 2.6rem 1.5rem 1.8rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      color: var(--accent-strong);
+      text-shadow: 4px 4px 0 #ffe9c9;
+    }
+
+    header p {
+      margin: 0.9rem auto 0;
+      max-width: 680px;
+      line-height: 1.6;
+      font-size: 1.05rem;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      gap: 2.5rem;
+      padding: 0 1.5rem 2.8rem;
+    }
+
+    section {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 1.9rem;
+      box-shadow: var(--shadow);
+    }
+
+    section h2 {
+      margin-top: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.35rem);
+      color: var(--accent-strong);
+      letter-spacing: 0.5px;
+    }
+
+    .section-tip {
+      margin: 0.2rem 0 1rem;
+      font-size: 0.95rem;
+      color: #6a554b;
+    }
+
+    #phrase-gallery {
+      display: grid;
+      gap: 1.3rem;
+    }
+
+    .phrase-card {
+      display: grid;
+      grid-template-columns: minmax(150px, 220px) 1fr;
+      gap: 1.2rem;
+      padding: 1.4rem;
+      border-radius: 22px;
+      background: linear-gradient(140deg, var(--local-accent-soft, rgba(255, 255, 255, 0.9)), #ffffff 65%);
+      border: 3px solid var(--local-accent, var(--accent-soft));
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phrase-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.6), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .phrase-card:hover::after,
+    .phrase-card.showing-sign::after {
+      opacity: 1;
+    }
+
+    .phrase-card:hover,
+    .phrase-card.showing-sign {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px rgba(255, 156, 132, 0.22);
+    }
+
+    .sign-visual {
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 18px;
+      padding: 1rem;
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+    }
+
+    .sign-visual svg {
+      width: 100%;
+      height: auto;
+      max-width: 200px;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .phrase-text {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .phrase-helper {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    .sign-steps {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #5a4841;
+    }
+
+    .sign-steps[hidden] {
+      display: none;
+    }
+
+    .sign-steps li {
+      margin-bottom: 0.35rem;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      background: var(--accent-strong);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.65rem 1.3rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 10px 18px rgba(255, 111, 97, 0.24);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #ffd2c2;
+      outline-offset: 2px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn.secondary {
+      background: var(--accent);
+      box-shadow: 0 10px 18px rgba(255, 179, 71, 0.28);
+    }
+
+    .btn.naked {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-strong);
+      box-shadow: inset 0 0 0 2px rgba(255, 111, 97, 0.3);
+    }
+
+    .btn[disabled] {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .practice-zone {
+      min-height: 1.6rem;
+      font-size: 0.96rem;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 14px;
+      padding: 0.45rem 0.75rem;
+      color: #5b4b43;
+      font-weight: 500;
+    }
+
+    .phrase-card[data-tone="success"] .practice-zone {
+      background: #f0ffe2;
+      color: #2f7a25;
+    }
+
+    .phrase-card[data-tone="warn"] .practice-zone {
+      background: #ffe9e9;
+      color: #c1473c;
+    }
+
+    .phrase-card.celebrate {
+      animation: pop 0.85s ease-in-out;
+    }
+
+    .phrase-card.wiggle {
+      animation: wiggle 0.7s ease-in-out;
+    }
+
+    #matching-game {
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    #game-score {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.25rem;
+      color: var(--accent-strong);
+      letter-spacing: 0.5px;
+    }
+
+    #game-card {
+      background: linear-gradient(150deg, #fff2e4, #ffe1f5 80%);
+      border-radius: 22px;
+      padding: 1.4rem;
+      display: grid;
+      gap: 1rem;
+      justify-items: center;
+      text-align: center;
+      border: 3px solid rgba(255, 175, 120, 0.35);
+    }
+
+    #game-card .game-visual {
+      width: min(220px, 75%);
+    }
+
+    #game-card svg {
+      width: 100%;
+      height: auto;
+    }
+
+    #game-card .game-hint {
+      margin: 0;
+      font-weight: 600;
+      color: #6a4f42;
+    }
+
+    #game-options {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    #game-options[data-locked="true"] .btn {
+      pointer-events: none;
+    }
+
+    .game-option {
+      padding: 0.85rem 1rem;
+      font-size: 1.05rem;
+      border-radius: 18px;
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .game-option.correct {
+      background: #dbf7cb;
+      color: #2f8123;
+      box-shadow: none;
+    }
+
+    .game-option.wrong {
+      background: #ffe1e1;
+      color: #c04038;
+      box-shadow: none;
+    }
+
+    #game-feedback {
+      min-height: 1.3rem;
+      font-weight: 600;
+      color: #5b4b43;
+    }
+
+    #game-next {
+      justify-self: center;
+      margin-top: 0.2rem;
+    }
+
+    .note-section {
+      margin: 0 1.5rem 3rem;
+      padding: 1.8rem;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      line-height: 1.6;
+    }
+
+    .note-section ul {
+      margin: 0.6rem 0 0;
+      padding-left: 1.4rem;
+    }
+
+    .note-section li {
+      margin-bottom: 0.55rem;
+      font-size: 0.95rem;
+      color: #5a4d45;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); }
+      70% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(2deg); }
+      50% { transform: rotate(-2deg); }
+      75% { transform: rotate(1.6deg); }
+    }
+
+    @media (max-width: 900px) {
+      .phrase-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .card-body {
+        align-items: center;
+      }
+
+      .card-actions {
+        justify-content: center;
+      }
+
+      .sign-steps {
+        text-align: left;
+      }
+
+      .practice-zone {
+        text-align: center;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      main {
+        grid-template-columns: 2fr 1fr;
+        align-items: start;
+      }
+
+      #matching-game {
+        position: sticky;
+        top: 1.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>수화 글자 음성 놀이</h1>
+    <p>
+      친구들과 함께 수화 그림을 보고, 예쁜 말을 읽고, 신나게 소리 내어 따라 말해보아요.
+      버튼을 눌러보고, 내 목소리도 들을 수 있는 상호작용 놀이예요.
+    </p>
+  </header>
+  <main>
+    <section aria-labelledby="gallery-title">
+      <h2 id="gallery-title">마음 표현 카드</h2>
+      <p class="section-tip">수화 그림을 눌러 자세한 동작을 확인하고, 음성 버튼으로 또박또박 말해봐요.</p>
+      <div id="phrase-gallery" role="list"></div>
+    </section>
+    <section aria-labelledby="game-title" id="matching-game">
+      <h2 id="game-title">무엇일까요? 놀이</h2>
+      <p class="section-tip">그림을 보고 딱 맞는 말을 찾아 누르면 별을 받을 수 있어요!</p>
+      <div id="game-score" aria-live="polite">🌟☆☆☆☆ 함께 맞힌 문장 0개!</div>
+      <div id="game-card" aria-live="polite">
+        <div class="game-visual" aria-hidden="true"></div>
+        <p class="game-hint"></p>
+      </div>
+      <div id="game-options" role="group" aria-label="정답 고르기"></div>
+      <div id="game-feedback" role="status" aria-live="assertive"></div>
+      <button id="game-next" class="btn secondary" type="button">다른 그림 보여줘</button>
+    </section>
+  </main>
+  <section class="note-section" aria-labelledby="grownup-note-title">
+    <h2 id="grownup-note-title">교사 안내</h2>
+    <ul>
+      <li>화면에 보이는 수화 일러스트는 실제 한국 수어 동작을 단순화한 예시예요. 정확한 손 모양과 움직임은 교사용 수어 자료나 전문 강사 지도를 함께 활용해 주세요.</li>
+      <li>웹 음성 합성은 대부분의 최신 브라우저에서 재생되지만, 음성 인식은 크롬 계열 브라우저에서만 지원되는 경우가 있어요. 동작하지 않을 때는 안내 문구를 참고하여 아이와 함께 소리 내어 말해보세요.</li>
+      <li>문장을 더 추가하려면 스크립트의 <code>phrases</code> 배열에 같은 형식으로 데이터를 넣으면 돼요. 색상과 안내 문구도 함께 적어 두면 어린이들이 더 쉽게 익힐 수 있어요.</li>
+    </ul>
+  </section>
+
+  <template id="phrase-card-template">
+    <article class="phrase-card" role="listitem">
+      <div class="sign-visual" aria-hidden="true"></div>
+      <div class="card-body">
+        <h3 class="phrase-text"></h3>
+        <p class="phrase-helper"></p>
+        <ul class="sign-steps" hidden></ul>
+        <div class="card-actions">
+          <button class="btn play-sound" type="button">🔊 들려줘</button>
+          <button class="btn naked show-sign" type="button" aria-expanded="false">👋 수화 보기</button>
+          <button class="btn practice" type="button">🎤 따라 말했어요</button>
+        </div>
+        <div class="practice-zone" role="status" aria-live="polite"></div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    (() => {
+      const phrases = [
+        {
+          id: 'love',
+          text: '사랑합니다.',
+          speakText: '사랑합니다',
+          helper: '두 손으로 하트를 만들어 마음을 전해요.',
+          gameHint: '따뜻한 하트 모양이에요.',
+          keywords: ['사랑합니다', '사랑해요', '사랑해'],
+          signSteps: [
+            '두 손을 가슴 앞에서 모아 하트 모양을 만들어요.',
+            '웃으며 상대를 바라보고 마음을 전해요.'
+          ],
+          colors: ['#ffb8d2', '#ffe5f2']
+        },
+        {
+          id: 'thanks',
+          text: '감사합니다.',
+          speakText: '감사합니다',
+          helper: '손을 입에서 앞으로 내밀며 고마움을 말해요.',
+          gameHint: '입에서 손이 앞으로 나와요.',
+          keywords: ['감사합니다', '고마워요', '감사해요'],
+          signSteps: [
+            '한 손을 입 앞에 대고 가볍게 터치해요.',
+            '손바닥을 위로 향하게 하여 앞으로 부드럽게 내밀어요.'
+          ],
+          colors: ['#ffd6a5', '#fff0da']
+        },
+        {
+          id: 'pretty',
+          text: '예쁘다.',
+          speakText: '예쁘다',
+          helper: '한 손으로 볼을 살짝 만지며 예쁜 마음을 보여줘요.',
+          gameHint: '볼을 톡톡 만지는 모습이에요.',
+          keywords: ['예쁘다', '예뻐요', '예쁘네'],
+          signSteps: [
+            '손가락 세 개를 모아 볼 옆에 살짝 대어줘요.',
+            '두 번 정도 살짝 만지며 웃어봐요.'
+          ],
+          colors: ['#d4c7ff', '#f0ecff']
+        },
+        {
+          id: 'yummy',
+          text: '맛있다.',
+          speakText: '맛있다',
+          helper: '손가락을 입에 대고 맛있는 표정을 지어요.',
+          gameHint: '입가에서 손이 움직여요.',
+          keywords: ['맛있다', '맛있어요', '맛나다'],
+          signSteps: [
+            '엄지와 검지를 모아 입 앞에 살짝 대어요.',
+            '입가에서 두 번 정도 톡톡 움직이며 맛있다는 표정을 지어요.'
+          ],
+          colors: ['#c7f2c7', '#e8ffe1']
+        }
+      ];
+
+      const svgAssets = {
+        love: String.raw`<svg viewBox="0 0 160 160" role="img" aria-label="사랑합니다 수화 그림"><defs><linearGradient id="loveBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffe0f0"/><stop offset="100%" stop-color="#ffc4d8"/></linearGradient></defs><rect width="160" height="160" rx="32" fill="url(#loveBg)"/><path d="M47 82c-8-12-6-30 8-38 9-5 22-3 25 9 4-12 17-14 26-9 14 8 17 26 9 38-11 17-32 33-35 34-3-1-24-17-33-34z" fill="#ff6f91"/><path d="M39 74c-5-6-9-6-12-2-5 5-4 16 1 23 9 13 29 24 42 28-12-9-26-25-31-35 3 5 14 17 27 26 4 3 5-5 1-8-11-9-23-18-28-32z" fill="#ff9db8" opacity="0.9"/><path d="M119 74c5-6 9-6 12-2 5 5 4 16-1 23-10 15-30 26-43 29 12-9 27-23 31-34-4 6-14 16-26 24-4 3-5-5-1-8 11-8 22-16 28-32z" fill="#ff9db8" opacity="0.9"/></svg>`,
+        thanks: String.raw`<svg viewBox="0 0 160 160" role="img" aria-label="감사합니다 수화 그림"><defs><linearGradient id="thanksBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff0d6"/><stop offset="100%" stop-color="#ffd8ae"/></linearGradient></defs><rect width="160" height="160" rx="32" fill="url(#thanksBg)"/><circle cx="100" cy="60" r="26" fill="#ffe9c4"/><path d="M76 72c10-3 28 4 36 14 7 8 7 19 1 26-6 6-26 12-36 11l-30-3c-4 0-8-5-8-11l1-7c0-11 7-22 18-26z" fill="#ffb347" opacity="0.4"/><path d="M38 100c0-12 7-23 17-27 7-3 19-1 27 2 3 1 3 5 1 7l-18 16 20 4c3 1 4 5 1 7-9 8-21 12-34 10-8-1-14-8-14-19z" fill="#ff955c"/><path d="M128 76c-5 2-12 12-13 20 0 4 4 8 9 7 5-1 9-5 10-11 2-8-1-18-6-16z" fill="#ffb347"/></svg>`,
+        pretty: String.raw`<svg viewBox="0 0 160 160" role="img" aria-label="예쁘다 수화 그림"><defs><linearGradient id="prettyBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#efe6ff"/><stop offset="100%" stop-color="#dcd0ff"/></linearGradient></defs><rect width="160" height="160" rx="32" fill="url(#prettyBg)"/><circle cx="88" cy="72" r="28" fill="#fdf5ff"/><path d="M54 118c-6-14 1-32 14-40 7-4 16-5 26-5 14 0 33 8 36 20 2 8-5 17-14 22-14 8-46 17-62 13z" fill="#c7b7ff" opacity="0.55"/><path d="M70 74c-9 13-11 22-8 26 3 4 10 2 15-4 4-5 14-28 11-31-3-4-13 4-18 9z" fill="#ff9ed6"/><path d="M56 112c-6-6-7-16-1-22 5-4 12-3 15 3 2 4-2 11-5 13 4 2 9 4 9 7 1 6-11 5-18-1z" fill="#ffb2db"/></svg>`,
+        yummy: String.raw`<svg viewBox="0 0 160 160" role="img" aria-label="맛있다 수화 그림"><defs><linearGradient id="yummyBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e3ffe0"/><stop offset="100%" stop-color="#c9f7c7"/></linearGradient></defs><rect width="160" height="160" rx="32" fill="url(#yummyBg)"/><circle cx="90" cy="70" r="28" fill="#f4ffef"/><path d="M60 118c-7-13-1-32 11-40 8-4 18-5 29-4 13 2 30 11 31 23 0 8-8 16-17 20-15 6-46 13-54 1z" fill="#9cd89f" opacity="0.45"/><path d="M70 80c-6 8-7 14-4 17 4 4 11-1 16-10 3-5 9-22 4-23-6-1-13 7-16 16z" fill="#ffcf7d"/><path d="M58 111c-5-6-5-14 0-19 4-4 11-3 14 2 2 4-1 10-4 12 4 2 8 4 8 7 0 5-10 5-18-2z" fill="#ffb26b"/></svg>`
+      };
+
+      const gallery = document.getElementById('phrase-gallery');
+      const template = document.getElementById('phrase-card-template');
+      const gameCard = document.getElementById('game-card');
+      const gameOptions = document.getElementById('game-options');
+      const gameFeedback = document.getElementById('game-feedback');
+      const gameScore = document.getElementById('game-score');
+      const nextButton = document.getElementById('game-next');
+
+      const synthSupported = 'speechSynthesis' in window;
+      const synth = synthSupported ? window.speechSynthesis : null;
+
+      const state = {
+        currentRound: null,
+        correct: 0,
+        attempts: 0
+      };
+
+      function showMessage(card, message, tone = 'info') {
+        if (!card) return;
+        const zone = card.querySelector('.practice-zone');
+        if (zone) {
+          zone.textContent = message;
+          card.dataset.tone = tone;
+        }
+      }
+
+      function createCard(phrase) {
+        const node = template.content.cloneNode(true);
+        const article = node.querySelector('.phrase-card');
+        const textEl = node.querySelector('.phrase-text');
+        const helperEl = node.querySelector('.phrase-helper');
+        const stepsEl = node.querySelector('.sign-steps');
+        const visualEl = node.querySelector('.sign-visual');
+        const playBtn = node.querySelector('.play-sound');
+        const signBtn = node.querySelector('.show-sign');
+        const practiceBtn = node.querySelector('.practice');
+        const stepsId = `${phrase.id}-steps`;
+
+        article.dataset.id = phrase.id;
+        article.style.setProperty('--local-accent', phrase.colors[0]);
+        article.style.setProperty('--local-accent-soft', phrase.colors[1]);
+
+        textEl.textContent = phrase.text;
+        helperEl.textContent = phrase.helper;
+        visualEl.innerHTML = svgAssets[phrase.id];
+
+        stepsEl.id = stepsId;
+        stepsEl.innerHTML = '';
+        phrase.signSteps.forEach((step) => {
+          const li = document.createElement('li');
+          li.textContent = step;
+          stepsEl.appendChild(li);
+        });
+
+        signBtn.setAttribute('aria-controls', stepsId);
+        signBtn.addEventListener('click', () => {
+          const expanded = signBtn.getAttribute('aria-expanded') === 'true';
+          if (expanded) {
+            stepsEl.hidden = true;
+            signBtn.setAttribute('aria-expanded', 'false');
+            article.classList.remove('showing-sign');
+          } else {
+            stepsEl.hidden = false;
+            signBtn.setAttribute('aria-expanded', 'true');
+            article.classList.add('showing-sign');
+          }
+        });
+
+        playBtn.addEventListener('click', () => speak(phrase, article));
+        practiceBtn.addEventListener('click', () => startPractice(phrase, article, practiceBtn));
+
+        showMessage(article, '버튼을 눌러 함께 말해봐요!', 'info');
+        return article;
+      }
+
+      function speak(phrase, card) {
+        if (!synthSupported) {
+          showMessage(card, '이 브라우저에서는 음성 재생이 지원되지 않아요.', 'warn');
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(phrase.speakText || phrase.text);
+        utterance.lang = 'ko-KR';
+        utterance.rate = 0.92;
+        utterance.pitch = 1.1;
+        utterance.volume = 1;
+        synth.cancel();
+        synth.speak(utterance);
+        showMessage(card, '천천히 입모양을 보며 따라 말해보아요!', 'info');
+      }
+
+      function startPractice(phrase, card, button) {
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) {
+          showMessage(card, '마이크가 없어도 괜찮아요. 큰 소리로 함께 말해봐요!', 'info');
+          card.classList.add('wiggle');
+          setTimeout(() => card.classList.remove('wiggle'), 900);
+          return;
+        }
+
+        const recognition = new Recognition();
+        recognition.lang = 'ko-KR';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 5;
+
+        button.disabled = true;
+        button.textContent = '🎤 듣는 중...';
+        showMessage(card, '마이크가 켜졌어요! 문장을 말해보세요.', 'info');
+
+        recognition.onresult = (event) => {
+          const transcript = Array.from(event.results)
+            .map((result) => result[0].transcript)
+            .join(' ')
+            .trim();
+          const compact = transcript.replace(/\s+/g, '');
+          const success = phrase.keywords.some((keyword) => compact.includes(keyword.replace(/\s+/g, '')));
+          if (success) {
+            showMessage(card, '멋져요! 정말 또박또박 잘했어요 💖', 'success');
+            card.classList.add('celebrate');
+            setTimeout(() => card.classList.remove('celebrate'), 1000);
+          } else {
+            showMessage(card, `조금만 더! 방금 들은 말: “${transcript}”`, 'warn');
+          }
+        };
+
+        recognition.onerror = (event) => {
+          const message = event.error === 'not-allowed'
+            ? '마이크 권한을 허용해 주세요.'
+            : '마이크 연결이 어려워요. 그냥 소리로 따라해도 좋아요!';
+          showMessage(card, message, 'warn');
+        };
+
+        recognition.onend = () => {
+          button.disabled = false;
+          button.textContent = '🎤 따라 말했어요';
+        };
+
+        try {
+          recognition.start();
+        } catch (error) {
+          showMessage(card, '마이크가 아직 준비되지 않았어요. 잠시 후 다시 시도해 주세요.', 'warn');
+          button.disabled = false;
+          button.textContent = '🎤 따라 말했어요';
+        }
+      }
+
+      function shuffle(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function updateScoreboard() {
+        const stars = Math.min(state.correct, 5);
+        const filled = '🌟'.repeat(stars);
+        const empty = '☆'.repeat(Math.max(0, 5 - stars));
+        gameScore.textContent = `${filled}${empty} 함께 맞힌 문장 ${state.correct}개!`;
+      }
+
+      function renderGallery() {
+        phrases.forEach((phrase) => {
+          const card = createCard(phrase);
+          gallery.appendChild(card);
+        });
+      }
+
+      function startGameRound(forceNew = false) {
+        const previousId = state.currentRound?.phrase?.id;
+        let candidate;
+        do {
+          candidate = phrases[Math.floor(Math.random() * phrases.length)];
+        } while (!forceNew && phrases.length > 1 && candidate.id === previousId);
+
+        state.currentRound = { phrase: candidate };
+        const visual = gameCard.querySelector('.game-visual');
+        const hint = gameCard.querySelector('.game-hint');
+        visual.innerHTML = svgAssets[candidate.id];
+        hint.textContent = candidate.gameHint;
+
+        const otherPhrases = phrases.filter((p) => p.id !== candidate.id);
+        const choices = shuffle([candidate, ...shuffle(otherPhrases).slice(0, 2)]);
+
+        gameOptions.dataset.locked = 'false';
+        gameOptions.innerHTML = '';
+        choices.forEach((choice) => {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'btn game-option secondary';
+          option.textContent = choice.text;
+          option.dataset.id = choice.id;
+          option.addEventListener('click', () => handleGameChoice(option, choice, candidate));
+          gameOptions.appendChild(option);
+        });
+
+        gameFeedback.textContent = '';
+      }
+
+      function handleGameChoice(button, selected, answer) {
+        if (gameOptions.dataset.locked === 'true') {
+          return;
+        }
+        gameOptions.dataset.locked = 'true';
+        state.attempts += 1;
+        const isCorrect = selected.id === answer.id;
+
+        if (isCorrect) {
+          state.correct += 1;
+          button.classList.add('correct');
+          gameFeedback.textContent = `정답이에요! ${answer.text} 함께 말해볼까요?`;
+          speak(answer);
+        } else {
+          button.classList.add('wrong');
+          const correctButton = Array.from(gameOptions.children).find((child) => child.dataset.id === answer.id);
+          if (correctButton) {
+            correctButton.classList.add('correct');
+          }
+          gameFeedback.textContent = `아쉬워요! 정답은 “${answer.text}”였어요.`;
+        }
+
+        updateScoreboard();
+        setTimeout(() => startGameRound(true), 2000);
+      }
+
+      renderGallery();
+      updateScoreboard();
+      startGameRound(true);
+
+      nextButton.addEventListener('click', () => startGameRound(true));
+    })();
+  </script>
+</body>
+</html>
